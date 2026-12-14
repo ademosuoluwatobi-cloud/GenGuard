@@ -1,0 +1,23 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Arduino / PlatformIO build output
+build/
+.pio/
+*.bin
+*.elf
+
+# Local oversized raw recordings (>50 MB) and superseded draft assets
+media/videos/
+media/thumbnails/
+firmware/genguard_original.ino
+firmware/GenGuard_Updated_Firmware.ino
+01_entry_form_answers.md
+02_velxio_editor_changes.md
+docs/GenGuard_Handover_For_Next_LLM.md
+docs/VELXIO_CODEX_HANDOVER.md
+PROMPT_FOR_CLAUDE.md

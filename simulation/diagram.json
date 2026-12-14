@@ -1,0 +1,359 @@
+{
+  "version": 1,
+  "author": "Velxio",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-velxio-dfrobot-firebeetle2-esp32e",
+      "id": "dfrobot-firebeetle2-esp32e",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-ssd1306-i2c-4pin",
+      "id": "oled",
+      "top": -191,
+      "left": -41,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht",
+      "top": -121,
+      "left": 286,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "reset",
+      "top": 19,
+      "left": -193,
+      "attrs": {
+        "color": "yellow",
+        "label": "RESET",
+        "pressed": false
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "fan",
+      "top": 20,
+      "left": -258,
+      "attrs": {
+        "color": "green",
+        "label": "FAN"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r-fan",
+      "top": 178,
+      "left": -126,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "alarm",
+      "top": 17,
+      "left": -330,
+      "attrs": {
+        "color": "red",
+        "label": "ALARM"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r-al",
+      "top": 227,
+      "left": -187,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer",
+      "top": -7,
+      "left": -432,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-dfr-mq2",
+      "id": "dfr_mq2_1794955788234_4at5t116u",
+      "top": -182,
+      "left": -535,
+      "attrs": {
+        "ppm": 200
+      }
+    },
+    {
+      "type": "wokwi-dfr-c4001-mmwave",
+      "id": "dfr_c4001_mmwave_1794955826129_w5sc8s44t",
+      "top": -252,
+      "left": -968,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led-ring",
+      "id": "led_ring_1794956161213_f0hcf47u7",
+      "top": -210,
+      "left": -252,
+      "attrs": {
+        "pixels": 16,
+        "pixelSpacing": 0,
+        "background": "#363",
+        "animation": false
+      }
+    },
+    {
+      "type": "wokwi-grove-relay",
+      "id": "grove_relay_1794956309815_el5rgv8bz",
+      "top": 351,
+      "left": -923,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-grove-mini-fan",
+      "id": "grove_mini_fan_1797184359280_0wz5cme1b",
+      "top": -67,
+      "left": -855,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-dfr-mq7-co",
+      "id": "dfr_mq7_co_1797212966444_6zzicusbp",
+      "top": -61,
+      "left": -678,
+      "attrs": {
+        "co_ppm": 0
+      }
+    }
+  ],
+  "connections": [
+    [
+      "oled:VCC",
+      "dfrobot-firebeetle2-esp32e:3V3.1",
+      "red",
+      []
+    ],
+    [
+      "oled:GND",
+      "dfrobot-firebeetle2-esp32e:GND.1",
+      "black",
+      []
+    ],
+    [
+      "oled:SDA",
+      "dfrobot-firebeetle2-esp32e:21.1",
+      "#33cc66",
+      []
+    ],
+    [
+      "dht:VCC",
+      "dfrobot-firebeetle2-esp32e:3V3.1",
+      "red",
+      []
+    ],
+    [
+      "dht:GND",
+      "dfrobot-firebeetle2-esp32e:GND.1",
+      "black",
+      []
+    ],
+    [
+      "dht:SDA",
+      "dfrobot-firebeetle2-esp32e:4",
+      "#22aacc",
+      []
+    ],
+    [
+      "reset:1.r",
+      "dfrobot-firebeetle2-esp32e:GND",
+      "black",
+      []
+    ],
+    [
+      "dfrobot-firebeetle2-esp32e:19",
+      "r-fan:2",
+      "#22c55e",
+      []
+    ],
+    [
+      "r-fan:1",
+      "fan:A",
+      "#22c55e",
+      []
+    ],
+    [
+      "fan:C",
+      "dfrobot-firebeetle2-esp32e:GND",
+      "black",
+      []
+    ],
+    [
+      "r-al:1",
+      "alarm:A",
+      "#ef4444",
+      []
+    ],
+    [
+      "alarm:C",
+      "dfrobot-firebeetle2-esp32e:GND",
+      "black",
+      []
+    ],
+    [
+      "buzzer:1",
+      "dfrobot-firebeetle2-esp32e:GND",
+      "black",
+      []
+    ],
+    [
+      "dfrobot-firebeetle2-esp32e:GND.1",
+      "dfr_mq2_1794955788234_4at5t116u:GND",
+      "black",
+      []
+    ],
+    [
+      "led_ring_1794956161213_f0hcf47u7:GND",
+      "dfrobot-firebeetle2-esp32e:GND.1",
+      "black",
+      []
+    ],
+    [
+      "grove_relay_1794956309815_el5rgv8bz:GND",
+      "dfrobot-firebeetle2-esp32e:GND.1",
+      "black",
+      []
+    ],
+    [
+      "grove_mini_fan_1797184359280_0wz5cme1b:GND",
+      "dfrobot-firebeetle2-esp32e:GND.1",
+      "black",
+      []
+    ],
+    [
+      "dfrobot-firebeetle2-esp32e:3V3",
+      "grove_relay_1794956309815_el5rgv8bz:VCC",
+      "#cc0000",
+      []
+    ],
+    [
+      "dfrobot-firebeetle2-esp32e:3V3",
+      "grove_mini_fan_1797184359280_0wz5cme1b:VCC",
+      "#cc0000",
+      []
+    ],
+    [
+      "led_ring_1794956161213_f0hcf47u7:VCC",
+      "dfrobot-firebeetle2-esp32e:3V3",
+      "#cc0000",
+      []
+    ],
+    [
+      "dfrobot-firebeetle2-esp32e:VCC",
+      "dfr_mq2_1794955788234_4at5t116u:VCC",
+      "#cc0000",
+      []
+    ],
+    [
+      "dfr_c4001_mmwave_1794955826129_w5sc8s44t:VCC",
+      "dfrobot-firebeetle2-esp32e:VCC",
+      "#cc0000",
+      []
+    ],
+    [
+      "led_ring_1794956161213_f0hcf47u7:DIN",
+      "dfrobot-firebeetle2-esp32e:SCK",
+      "#22c55e",
+      []
+    ],
+    [
+      "dfrobot-firebeetle2-esp32e:SCL",
+      "dfr_c4001_mmwave_1794955826129_w5sc8s44t:SCL",
+      "#22c55e",
+      []
+    ],
+    [
+      "dfrobot-firebeetle2-esp32e:GND.1",
+      "dfr_c4001_mmwave_1794955826129_w5sc8s44t:GND",
+      "black",
+      []
+    ],
+    [
+      "buzzer:2",
+      "dfrobot-firebeetle2-esp32e:26",
+      "#eab308",
+      []
+    ],
+    [
+      "dfrobot-firebeetle2-esp32e:SDA",
+      "dfr_c4001_mmwave_1794955826129_w5sc8s44t:SDA",
+      "#22c55e",
+      []
+    ],
+    [
+      "oled:SCL",
+      "dfrobot-firebeetle2-esp32e:22.1",
+      "#3399ff",
+      []
+    ],
+    [
+      "dfrobot-firebeetle2-esp32e:D2",
+      "grove_mini_fan_1797184359280_0wz5cme1b:SIG",
+      "#22c55e",
+      []
+    ],
+    [
+      "dfrobot-firebeetle2-esp32e:D7",
+      "grove_relay_1794956309815_el5rgv8bz:SIG",
+      "#22c55e",
+      []
+    ],
+    [
+      "dfrobot-firebeetle2-esp32e:D6",
+      "reset:2.r",
+      "#22c55e",
+      []
+    ],
+    [
+      "dfrobot-firebeetle2-esp32e:D11",
+      "led_ring_1794956161213_f0hcf47u7:DOUT",
+      "#22c55e",
+      []
+    ],
+    [
+      "dfrobot-firebeetle2-esp32e:D9",
+      "r-al:2",
+      "#22c55e",
+      []
+    ],
+    [
+      "dfr_mq7_co_1797212966444_6zzicusbp:GND",
+      "dfrobot-firebeetle2-esp32e:GND.1",
+      "black",
+      []
+    ],
+    [
+      "dfr_mq7_co_1797212966444_6zzicusbp:VCC",
+      "dfrobot-firebeetle2-esp32e:VCC",
+      "#cc0000",
+      []
+    ],
+    [
+      "dfrobot-firebeetle2-esp32e:A0",
+      "dfr_mq7_co_1797212966444_6zzicusbp:AOUT",
+      "#22c55e",
+      []
+    ],
+    [
+      "dfr_mq2_1794955788234_4at5t116u:AOUT",
+      "dfrobot-firebeetle2-esp32e:A1",
+      "yellow",
+      []
+    ]
+  ]
+}
