@@ -8,7 +8,7 @@ This guide covers what changes when moving GenGuard from Velxio to the real DFRo
 
 ## 1. Switching Firmware from Simulation to Bench
 
-Only one line changes in [`firmware/genguard/genguard.ino`](../firmware/genguard/genguard.ino):
+Only one line changes in [`firmware/GenGuard/GenGuard.ino`](../firmware/GenGuard/GenGuard.ino):
 
 ```cpp
 #define DEMO_MODE 0  // 0 = real hardware

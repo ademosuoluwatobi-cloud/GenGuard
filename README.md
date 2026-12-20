@@ -1,8 +1,12 @@
 # GenGuard: Generator CO & Gas-Leak Guard for Bedrooms
 
+![Target](https://img.shields.io/badge/Target-ESP32-0D9488?style=flat-square) ![Environment](https://img.shields.io/badge/Environment-Velxio-2563EB?style=flat-square) ![Stage](https://img.shields.io/badge/Stage-Simulation-1E293B?style=flat-square)
+
+[Watch the intro](media/GenGuard_Intro.mp4) · [Firmware](firmware/GenGuard/GenGuard.ino) · [Simulation layout](simulation/diagram.json) · [Wiring and BOM](docs/wiring_and_bom.md) · [Bench guide](docs/bench_build_guide.md)
+
 ![GenGuard](media/thumbnail.png)
 
-**GenGuard predicts carbon-monoxide poisoning from petrol generators before it happens, shuts off the cooking gas during an LPG leak, and raises the alarm when a sleeping person does not respond.**
+The simulation models CO exposure, an LPG shutoff command and an escalation sequence when a user does not acknowledge an alert. No physical protection, exposure prediction or valve performance has been established.
 
 Built on a DFRobot FireBeetle 2 ESP32-E in the [Velxio](https://velxio.dev) simulator for the **Velxio × DFRobot Hackathon 2026**.
 
@@ -116,7 +120,7 @@ GenGuard/
 ├── firmware/
 │   └── GenGuard/
 │       └── GenGuard.ino                   Final Velxio-verified ESP32 Arduino sketch (DEMO_MODE 1 / 0)
-├── simulation/                            Velxio / Wokwi export (also matches GEnguard sketch.zip)
+├── simulation/                            Velxio / Wokwi export
 │   ├── sketch.ino                         Simulation sketch synchronized with firmware/GenGuard/GenGuard.ino
 │   ├── diagram.json                       Complete circuit schematic & pin-to-pin wiring netlist
 │   ├── libraries.txt                      7 required Arduino / Wokwi libraries

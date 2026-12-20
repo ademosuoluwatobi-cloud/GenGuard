@@ -8,12 +8,12 @@ This review audits GenGuard strictly against the four equally weighted **Velxio 
 
 ### Criterion 1: **It works** — *"Press Run and it does what the description says."*
 - **What is already verified:**
-  - [`firmware/genguard/genguard.ino`](../firmware/genguard/genguard.ino) compiles with **zero errors and zero warnings** (`--warnings all`) for `esp32:esp32:dfrobot_firebeetle2_esp32e` in both `DEMO_MODE 1` (Velxio) and `DEMO_MODE 0` (real bench).
+  - [`firmware/GenGuard/GenGuard.ino`](../firmware/GenGuard/GenGuard.ino) compiles with **zero errors and zero warnings** (`--warnings all`) for `esp32:esp32:dfrobot_firebeetle2_esp32e` in both `DEMO_MODE 1` (Velxio) and `DEMO_MODE 0` (real bench).
   - Relative `fetch('api')` in the HTML dashboard works behind Velxio's `/api/gateway/{client_id}/` reverse proxy as well as direct LAN IP access.
   - Non-blocking `WiFi.begin()` guarantees the simulator runs identically even if Wi-Fi takes a few seconds or is offline.
 - **Critical action still required from you in Velxio before submitting:**
   - In your attached screenshot, **MQ-2, C4001, WS2812 ring, Relay, and the fan were not yet wired**, and the canvas still had the **TT DC motor** instead of the **Gravity DC Fan Module**.
-  - Complete every wire and test in [`02_velxio_editor_changes.md`](../02_velxio_editor_changes.md) and press **Run** to verify all 9 behaviours live.
+  - Complete every wire and test in [`simulation guide`](../README.md#try-it-in-velxio) and press **Run** to verify all 9 behaviours live.
 
 ### Criterion 2: **It can be built** — *"Real products within the prize, and the wiring, power supply and code would work on the real bench."* *(Tie-breaker criterion)*
 - **Strengths (fixes every common bench trap Rockets Xia looks for):**
@@ -48,13 +48,13 @@ This review audits GenGuard strictly against the four equally weighted **Velxio 
 ### Mandatory (Required by Velxio Entry Form — Deadline: Dec 13, 2026 AoE)
 - [ ] **Public Velxio project** saved with updated wiring, Gravity DC Fan Module (`DFR0332`), and `genguard.ino` (`DEMO_MODE 1`).
 - [ ] **BOM auto-check passes** in entry form at **\$83.95** (≤ \$100, all DFRobot parts).
-- [ ] **One-line summary** (10–140 chars) — ready in [`01_entry_form_answers.md`](../01_entry_form_answers.md) (127 chars).
-- [ ] **What does it do?** — ready in [`01_entry_form_answers.md`](../01_entry_form_answers.md).
-- [ ] **How did you build it? What was hard?** (includes example & AI attribution) — ready in [`01_entry_form_answers.md`](../01_entry_form_answers.md).
+- [ ] **One-line summary** (10–140 chars) — ready in [`hackathon-entry.md`](hackathon-entry.md) (127 chars).
+- [ ] **What does it do?** — ready in [`hackathon-entry.md`](hackathon-entry.md).
+- [ ] **How did you build it? What was hard?** (includes example & AI attribution) — ready in [`hackathon-entry.md`](hackathon-entry.md).
 - [ ] **Rules & consent checkbox** ticked.
 
 ### Strongly Recommended (Boosts Judge Scores)
-- [ ] **What would change on the real bench?** filled in — ready in [`01_entry_form_answers.md`](../01_entry_form_answers.md).
+- [ ] **What would change on the real bench?** filled in — ready in [`hackathon-entry.md`](hackathon-entry.md).
 - [ ] **~110 s demo video** recorded using [`demo_video_script.md`](demo_video_script.md), uploaded to YouTube (Unlisted) or Google Drive (public view link), pasted in form.
 - [ ] **Discord username** entered on form (so organizers can reach you fast within the 48-hour finalist confirmation window on Dec 18!).
 
@@ -71,8 +71,8 @@ This review audits GenGuard strictly against the four equally weighted **Velxio 
 
 - [ ] Replaced TT motor with **Gravity: DC Fan Module** (`grove-mini-fan` / `DFR0332`).
 - [ ] Wired **MQ-2 (`IO39`)**, **C4001 (`IO21`/`IO22`, I2C)**, **WS2812 Ring (`IO18`)**, **Relay (`IO13`)**, **DC Fan (`IO25`)**, **DHT22 (`IO4`)**, **Buzzer (`IO26`)**, **Button (`IO14`)**, **FAN LED (`IO17`)**, **ALARM LED (`IO23`)**.
-- [ ] Pasted [`firmware/genguard/genguard.ino`](../firmware/genguard/genguard.ino) with `#define DEMO_MODE 1`.
-- [ ] Pressed **Run** and verified all 9 tests in [`02_velxio_editor_changes.md`](../02_velxio_editor_changes.md) (including IoT Gateway dashboard).
+- [ ] Pasted [`firmware/GenGuard/GenGuard.ino`](../firmware/GenGuard/GenGuard.ino) with `#define DEMO_MODE 1`.
+- [ ] Pressed **Run** and verified all 9 tests in [`simulation guide`](../README.md#try-it-in-velxio) (including IoT Gateway dashboard).
 - [ ] Renamed project to **GenGuard: CO and Gas Guard for Bedrooms**, set visibility to **Public**, and **Saved** (remember: the jury reviews the project as saved when entries close on Dec 13).
 - [ ] Recorded and linked the short demo video.
 - [ ] Checked email/Discord plan for **December 18, 2026** (finalists have **48 hours** to confirm they will build the hardware within 8 weeks!).
