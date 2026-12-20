@@ -4,7 +4,7 @@ The text submitted with the entry form (each long field is limited to 1,200 char
 
 - **Project:** GenGuard: Generator CO & Gas-Leak Guard for Bedrooms
 - **Parts:** $83.95 of the $100 limit
-- **Video:** https://youtu.be/5KRzDTeZAI0
+- **Video:** https://youtu.be/5KRzDTeZAl0
 
 ## One-line summary
 

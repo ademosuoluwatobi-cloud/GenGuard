@@ -10,7 +10,7 @@ The simulation models CO exposure, an LPG shutoff command and an escalation sequ
 
 Built on a DFRobot FireBeetle 2 ESP32-E in the [Velxio](https://velxio.dev) simulator for the **Velxio × DFRobot Hackathon 2026**.
 
-- ▶ **Demo video:** https://youtu.be/5KRzDTeZAI0
+- ▶ **Demo video:** https://youtu.be/5KRzDTeZAl0
 - 🔧 **Live simulation (press Run):** https://velxio.dev/ademosuoluwatobi/smart-safety-environment-monitor/
 
 > ⚠️ GenGuard is an engineering prototype. It is **not** a certified CO or gas life-safety alarm. Its alarm timing is inspired by UL 2034; it has not been tested or certified against it.
