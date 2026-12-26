@@ -1,165 +1,126 @@
-# GenGuard: Generator CO & Gas-Leak Guard for Bedrooms
+<div align="center">
 
-![Target](https://img.shields.io/badge/Target-ESP32-0D9488?style=flat-square) ![Environment](https://img.shields.io/badge/Environment-Velxio-2563EB?style=flat-square) ![Stage](https://img.shields.io/badge/Stage-Simulation-1E293B?style=flat-square)
+# GenGuard
 
-[Watch the intro](media/GenGuard_Intro.mp4) · [Firmware](firmware/GenGuard/GenGuard.ino) · [Simulation layout](simulation/diagram.json) · [Wiring and BOM](docs/wiring_and_bom.md) · [Bench guide](docs/bench_build_guide.md)
+**Simulation-first CO exposure and cooking-gas monitoring for generator-powered homes**
 
-![GenGuard](media/thumbnail.png)
+![GenGuard project presentation thumbnail](media/thumbnail.png)
 
-The simulation models CO exposure, an LPG shutoff command and an escalation sequence when a user does not acknowledge an alert. No physical protection, exposure prediction or valve performance has been established.
+[![FireBeetle ESP32-E](https://img.shields.io/badge/DFRobot-FireBeetle%202%20ESP32--E-0D9488?style=for-the-badge)](docs/wiring_and_bom.md)
+[![Velxio](https://img.shields.io/badge/Velxio-Live%20Simulation-2563EB?style=for-the-badge)](https://velxio.dev/ademosuoluwatobi/smart-safety-environment-monitor/)
+[![YouTube](https://img.shields.io/badge/YouTube-Demo-FF0000?style=for-the-badge&logo=youtube)](https://youtu.be/5KRzDTeZAl0)
+[![Hackathon](https://img.shields.io/badge/Velxio%20%C3%97%20DFRobot-Top%2010%20Finalist-DAA520?style=for-the-badge)](docs/hackathon-entry.md)
+[![Stage](https://img.shields.io/badge/Validation-Simulation%20only-475569?style=for-the-badge)](#engineering-status)
+[![Arduino C++](https://img.shields.io/badge/Arduino-C%2B%2B-00878F?style=for-the-badge&logo=arduino)](firmware/GenGuard/GenGuard.ino)
 
-Built on a DFRobot FireBeetle 2 ESP32-E in the [Velxio](https://velxio.dev) simulator for the **Velxio × DFRobot Hackathon 2026**.
+**An ESP32-based engineering prototype exploring time-integrated CO exposure, occupancy-aware alarm escalation, simulated gas shutoff and an offline-first dashboard.**
 
-- ▶ **Demo video:** https://youtu.be/5KRzDTeZAl0
-- 🔧 **Live simulation (press Run):** https://velxio.dev/ademosuoluwatobi/smart-safety-environment-monitor/
+**Top 10 finalist** · Velxio × DFRobot Hackathon 2026 · 94 submissions from 22 countries
 
-> ⚠️ GenGuard is an engineering prototype. It is **not** a certified CO or gas life-safety alarm. Its alarm timing is inspired by UL 2034; it has not been tested or certified against it.
+</div>
 
----
+> [!IMPORTANT]
+> **Simulation-only engineering prototype.** GenGuard is not a certified CO, LPG, or fire alarm, has not been physically validated and must not be used for household life safety. Its dose model is inspired by UL 2034. The countdown is time to a modeled alarm threshold, not a prediction of poisoning, safe exposure duration, or clinical outcome. Use appropriately certified alarms and professionally installed safety equipment in real homes.
 
-## The problem
+## Project demonstration
 
-In Nigeria, many homes run a petrol generator at night when the grid power goes off. If the generator stands too close to the house, carbon monoxide (CO) gets inside while people sleep. CO has no smell and no colour, so nobody wakes up, and whole families have died this way. Cooking-gas (LPG) leaks are the second gas danger in the same homes.
+[Watch the full demonstration on YouTube](https://youtu.be/5KRzDTeZAl0) · [Run the original Velxio project](https://velxio.dev/ademosuoluwatobi/smart-safety-environment-monitor/) · [Open or download the 10-second project intro](media/GenGuard_Intro.mp4)
 
-Most low-cost gas alarms beep only when one fixed level is crossed. That is too late when a moderate level stays for hours, too early for a short spike, and no help at all when the person is asleep or already confused by CO.
+![Actual GenGuard simulation and dashboard capture](media/simulation-running.png)
 
-## What GenGuard does
+*Actual simulator capture from the hackathon project. No physical installation or sensor calibration is claimed.*
 
-| # | Feature | How |
-|---|---|---|
-| 1 | **CO alarm by exposure DOSE** | Adds up exposure over time and sounds at the earliest time UL 2034 home CO alarms allow: 4 min at 400 ppm, 10 min at 150 ppm, 60 min at 70 ppm, never at 30 ppm. |
-| 2 | **Predictive early warning** | Shows "Alarm in 2.8 min" at the current CO level. At 25 % of the dose it starts the exhaust fan and chirps (pre-alarm). |
-| 3 | **Occupancy-aware escalation** | C4001 mmWave radar. If the alarm is sounding, a person is in the room and nobody presses "I'm awake", it escalates: non-stop siren, red/white ring, "NO RESPONSE IN ROOM". |
-| 4 | **Safe LPG leak response** | MQ-2 rise above a learned clean-air baseline, confirmed for 2 s, closes the gas valve. The fan is **not** switched, because a switching contact can spark inside a gas cloud. |
-| 5 | **Room climate and fire awareness** | DHT22. The fan cools the room above 32 °C (off below 30 °C). Above 57 °C (the trip point of standard heat detectors) it raises a fire-style HEAT ALARM, shuts the gas and keeps the fan off. |
-| 6 | **Fail-safe by design** | The relay must be powered to hold the gas valve open, so a leak, a CO alarm, a fire, warm-up or a dead controller all leave the gas off. The CO alarm latches: only a person can reset it, and only in clean air. |
-| 7 | **Self-diagnostics** | Unplugged MQ sensor, missing radar or silent DHT22: yellow ring pixel, red-LED flash, trouble chirp. |
-| 8 | **Live Wi-Fi dashboard** | Served by the ESP32 (open it through the Velxio IoT gateway): state, CO, dose, time to alarm, gas, room, climate, fan, valve and an event log. Every safety function also works offline. |
+## Why GenGuard?
 
-### Indicators
+Many Nigerian households depend on petrol generators during power outages. Generator exhaust can contain carbon monoxide, while cooking-gas leaks present a separate household hazard. GenGuard explores how environmental readings, alarm state, room presence and local user feedback can be brought together in one embedded system.
 
-| Output | Meaning |
-|---|---|
-| Green FAN LED (GPIO 19) | Fan is on (for CO or for cooling) |
-| Red ALARM LED (GPIO 2) | Steady = CO pre-alarm · blinking = CO, gas or heat alarm · fast blink = escalated · short flash every 3 s = a sensor fault |
-| WS2812 ring | Dose bar (green → orange → red) · blue spinner while warming up · flashing red = CO alarm (red/white = escalated) · flashing orange = gas leak |
-| Buzzer (GPIO 26) | Temporal-4 = CO · temporal-3 = fire/heat · fast beeps = gas · chirp every 10 s = pre-alarm · short chirp every 30 s = fault |
-| OLED | State, CO ppm, dose %, advice / countdown, room and climate |
+The original prototype demonstrates:
 
-## How the dose model works
+| Engineering feature | What the simulation models |
+| :-- | :-- |
+| Time-integrated CO dose | A modeled alarm countdown as virtual CO concentration changes |
+| Occupancy-aware escalation | C4001 radar input, an unacknowledged alarm and escalating indications |
+| Gas-leak response | A virtual MQ-2 baseline comparison and simulated valve-close command |
+| Climate monitoring | Temperature, humidity, cooling indication and possible-heat-event warning |
+| Local alarm interface | OLED, RGB ring, buzzer and physical acknowledge/reset/test input |
+| Offline-first operation | Non-blocking monitoring and local alarm logic, with an optional Wi-Fi dashboard and event log |
+| Fault awareness | Simulated missing-sensor indicators and latched CO alarm behavior |
 
-Each CO level has an "allowed time" before the alarm must sound. GenGuard takes the earliest UL 2034 times at 70, 150 and 400 ppm and joins them smoothly on a log scale. Every 200 ms it adds:
+## Architecture
 
+```mermaid
+flowchart LR
+    A["MQ-7<br/>CO input"] --> M["FireBeetle ESP32-E<br/>Dose model + state machine"]
+    B["MQ-2<br/>Gas input"] --> M
+    C["C4001<br/>Presence input"] --> M
+    D["DHT22<br/>Climate input"] --> M
+    E["User pushbutton"] --> M
+    M --> UI["OLED + RGB ring + buzzer"]
+    M --> O["Fan / valve command indicators"]
+    M -. "Optional Wi-Fi" .-> W["Read-only WebUI + event log"]
 ```
-dose += (minutes of exposure since last step) / (minutes allowed at the current level)
-```
 
-The alarm sounds when `dose` reaches 1. At a steady level that happens exactly at the allowed time, and the same numbers give the countdown: `minutes left = (1 - dose) × allowed time`. Below 70 ppm the dose fades with a 30-minute half-life, so a short spike is forgiven but a long exposure is not.
+![Original Velxio circuit and connections](media/circuit.png)
+
+*Original simulator circuit. This diagram is not a certified real-world wiring or installation plan.*
+
+The firmware separates sampled inputs, alarm-state logic, local indications, actuator command logic and dashboard servicing. The experiment compares integrated virtual exposure with a single fixed threshold and demonstrates how different scenarios drive the prototype state machine.
+
+[Read the technical architecture and proposal](docs/architecture_and_proposal.md) · [Explore the Arduino sketch](firmware/GenGuard/GenGuard.ino) · [Inspect simulation circuit JSON](simulation/diagram.json)
 
 ## Try it in Velxio
 
-Open the [live project](https://velxio.dev/ademosuoluwatobi/smart-safety-environment-monitor/) and press **Run**. `DEMO_MODE` runs the CO clock 60× faster: **1 s on screen = 1 min of exposure.**
+Open the [saved GenGuard project](https://velxio.dev/ademosuoluwatobi/smart-safety-environment-monitor/) and press **Run**.
 
-1. **CO:** MQ-7 slider to 400+ ppm. Pre-alarm and fan after about 1 s, CO ALARM after about 4 s, and the gas valve closes.
-2. **Escalation:** move a target into the C4001 radar cone and do not press the button. It escalates after 15 s.
-3. **Button:** short press in clean air = reset. Short press while CO is still present = silenced, and it asks again later.
-4. **Gas leak:** MQ-2 slider up. GAS LEAK after 2 s, valve shut, fan left alone.
-5. **Heat:** DHT22 to 33 °C turns the cooling fan on; DHT22 to 60 °C raises the HEAT ALARM.
-6. **Self-test:** hold the button for 2 s (siren, ring, LEDs, fan, valve).
-7. **Dashboard:** open the IoT gateway link shown in the Serial log.
+The supplied simulator configuration uses `DEMO_MODE 1`: virtual CO exposure time is accelerated 60×. These observations are simulator scenarios, not validation of real alarm timing.
 
-![Simulation running](media/simulation-running.png)
+1. Change the **virtual CO** input and observe the modeled dose, countdown, pre-alarm and latched alarm.
+2. Place a virtual target within the radar input and compare acknowledged and unacknowledged alarm states.
+3. Raise the **virtual gas** input and inspect the valve/fan-command indications.
+4. Change the simulated temperature and inspect climate and heat-event indications.
+5. Exercise the simulated acknowledge/reset/test button and open the WebUI through the simulator's IoT gateway.
+
+For the original project files, see [simulation/sketch.ino](simulation/sketch.ino), [diagram.json](simulation/diagram.json), and [libraries.txt](simulation/libraries.txt).
 
 ## Hardware
 
-### Bill of materials (DFRobot price list, $83.95 of the $100 limit)
+The competition submission listed a **$83.95** component budget against its $100 limit at the time of entry. It used the FireBeetle 2 ESP32-E, MQ-7 and MQ-2 modules, C4001 presence module, DHT22, OLED, RGB ring, fan module, relay and buzzer in simulation.
 
-| Part | SKU | Price |
-|---|---|---:|
-| FireBeetle 2 ESP32-E | DFR0654 | $8.90 |
-| Gravity: Analog CO Sensor (MQ-7) | SEN0132 | $9.85 |
-| Gravity: Analog Gas Sensor (MQ-2) | SEN0127 | $6.90 |
-| Gravity: C4001 24 GHz mmWave Presence Sensor | SEN0610 | $12.90 |
-| DHT22 temperature and humidity sensor | SEN0137 | $8.90 |
-| Gravity: I2C OLED 128x64 (SSD1306) | DFR0486 | $14.90 |
-| WS2812 RGB LED ring | DFR0888-24 | $11.90 |
-| Gravity: Digital 5A Relay | DFR0473 | $3.90 |
-| Gravity: DC Fan Module | DFR0332 | $3.90 |
-| Gravity: Digital Buzzer | DFR0032 | $1.90 |
-| **Total** | | **$83.95** |
+[Original bill of materials and pin-map documentation](docs/wiring_and_bom.md)
 
-Basic components: green and red LEDs, two 220 Ω resistors, one push button, wires.
+## Engineering status
 
-### Wiring (from `simulation/diagram.json`)
+| Area | Status |
+| :-- | :-- |
+| Hackathon | **Top 10 finalist**, not a top-three prize winner |
+| Firmware | Arduino C++ source and simulator export available |
+| Simulation | Recorded Velxio demonstration and dashboard screenshot available |
+| Real hardware | **Not built or validated** |
+| Gas sensing | No physical calibration, cross-sensitivity or environmental test results |
+| Safety/actuation | No verified real valve performance, ignition protection or certified alarm compliance |
 
-| Module pin | FireBeetle pin | GPIO | Firmware constant |
-|---|---|---:|---|
-| MQ-7 AOUT | A0 | 36 | `CO_PIN` |
-| MQ-2 AOUT | A1 | 39 | `GAS_PIN` |
-| OLED SDA / C4001 SDA | SDA | 21 | `SDA_PIN` |
-| OLED SCL / C4001 SCL | SCL | 22 | `SCL_PIN` |
-| DHT22 data | 4 | 4 | `DHT_PIN` |
-| LED ring DIN | SCK | 18 | `RING_PIN` |
-| Fan module SIG | D2 | 25 | `FAN_PIN` |
-| Buzzer + | 26 | 26 | `BUZZER_PIN` |
-| Relay SIG (gas valve) | D7 | 13 | `VALVE_PIN` |
-| Button (other leg to GND) | D6 | 14 | `BUTTON_PIN` (internal pull-up) |
-| Green FAN LED (via 220 Ω) | 19 | 19 | `FAN_LED_PIN` |
-| Red ALARM LED (via 220 Ω) | D9 | 2 | `ALARM_LED_PIN` |
+### Moving to the real bench
 
-Power in the simulation: MQ-7, MQ-2 and C4001 on VCC (5 V rail); OLED, DHT22, ring, relay and fan on 3V3; all grounds shared. I2C addresses: OLED 0x3C, C4001 0x2A.
+A future research prototype would need appropriate sensor selection, independent calibration, a professionally reviewed electrical design, controlled validation against certified reference equipment, and review by qualified safety professionals. The historical [bench planning notes](docs/bench_build_guide.md) are a record of concepts explored during the hackathon, not instructions for installing or relying on GenGuard. No hazardous gas should be intentionally released for a home test.
 
-![Circuit](media/circuit.png)
+## Repository map
 
-## Repository layout
+| Path | Purpose |
+| :-- | :-- |
+| [firmware/GenGuard](firmware/GenGuard/) | ESP32 Arduino source |
+| [simulation](simulation/) | Original Velxio export, circuit and library list |
+| [media](media/) | Project thumbnail, intro, actual simulation and circuit captures |
+| [docs](docs/) | Technical proposal, BOM, historical development and competition documents |
 
-```text
-GenGuard/
-├── README.md                              Project overview, UL 2034 dose model, BOM, wiring & build notes
-├── .gitignore                             OS, IDE, Arduino/PlatformIO build & oversized media ignores
-├── firmware/
-│   └── GenGuard/
-│       └── GenGuard.ino                   Final Velxio-verified ESP32 Arduino sketch (DEMO_MODE 1 / 0)
-├── simulation/                            Velxio / Wokwi export
-│   ├── sketch.ino                         Simulation sketch synchronized with firmware/GenGuard/GenGuard.ino
-│   ├── diagram.json                       Complete circuit schematic & pin-to-pin wiring netlist
-│   ├── libraries.txt                      7 required Arduino / Wokwi libraries
-│   └── wokwi-project.txt                  Velxio simulation metadata
-├── media/
-│   ├── thumbnail.png                      Project hero thumbnail
-│   ├── GenGuard_Intro.mp4                 Short intro & overview video (1.3 MB)
-│   ├── circuit.png                        Full Velxio hardware wiring diagram capture
-│   └── simulation-running.png             Live running simulation & dashboard capture
-└── docs/
-    ├── hackathon-entry.md                 Final Velxio × DFRobot Hackathon entry write-up
-    ├── architecture_and_proposal.md       System block diagram, state machine, UL 2034 math & Nigerian context
-    ├── wiring_and_bom.md                  Detailed $83.95 DFRobot BOM with SKUs, pin map & power budget
-    ├── bench_build_guide.md               Real-hardware transition guide (dividers, power, calibration, tests)
-    ├── pitch_and_qa.md                    Elevator pitch, deck outline & technical Q&A
-    ├── demo_video_script.md               110-second demo narration & shot script
-    └── judge_review_and_checklist.md      Pre-submission engineering & judging rubric review
-```
+**Competition documentation:** [Original entry](docs/hackathon-entry.md) · [Pitch and Q&A](docs/pitch_and_qa.md) · [Pre-submission checklist](docs/judge_review_and_checklist.md)
 
-### Building the firmware
+## Credits & author
 
-- Board: **FireBeetle 2 ESP32-E** (ESP32 Arduino core 2.x or 3.x; the buzzer code supports both).
-- Libraries (see `simulation/libraries.txt`): Adafruit SSD1306, Adafruit GFX, Adafruit BusIO, Adafruit NeoPixel, DHT sensor library, Adafruit Unified Sensor, DFRobot_C4001.
-- `DEMO_MODE 1` = Velxio demo; `DEMO_MODE 0` = real hardware. It is the only setting to change.
+GenGuard was developed from Velxio's **Air-safety alarm** example, with the time-to-contact idea adapted from **Radar distance warning**. AI-assisted tools (ChatGPT, Codex and Claude) supported development, debugging and documentation.
 
-## Moving to the real bench
+**Oluwatobi Peter Ademosu**  
+Electrical & Electronics Engineer · Embedded Systems · Robotics · Edge AI
 
-- **`DEMO_MODE 0`:** real-time CO clock, 3-minute sensor warm-up, 6-minute silence, radar in presence mode (detects a person lying still).
-- **Analog levels:** the MQ boards run on 5 V, so each analog output goes through a 10 kΩ / 20 kΩ divider to stay under 3.3 V at the ESP32. The firmware already undoes it (`SENSOR_DIVIDER = 1.5`).
-- **Power:** the DC fan and the LED ring need more current than the 3V3 pin should supply; run them (and the relay, if its module needs 5 V) from the 5 V rail or a separate 5 V 2 A supply with a shared ground. Add a Li-ion battery so GenGuard keeps working when the power fails and the generator stops.
-- **Calibration:** use the MQ-7 datasheet Rs/R0 curve, correct for temperature and humidity with the DHT22, check against a reference CO meter, and add the MQ-7 heater cycle.
-- **Gas valve:** a normally-closed, LPG-rated 12 V solenoid valve switched by the relay, with a flyback diode. No power = no gas.
-- **LED ring:** the simulation and firmware use 16 LEDs. If the real ring has a different count (the price-list SKU is DFR0888-24), set `RING_LEDS` to match. The ring's DOUT wire to D11 in the simulation is not needed.
-- **GPIO 2 is a boot pin:** wire the red LED pin → resistor → LED → GND (as here) and check the board starts from cold.
-- **Testing:** test with real CO and LPG sources in a safe, ventilated setup before anyone relies on it.
+[Portfolio](https://oluwatobiademosu.lovable.app/) · [GitHub profile](https://github.com/ademosuoluwatobi-cloud) · [YouTube demo](https://youtu.be/5KRzDTeZAl0)
 
-## Credits
-
-- Built from Velxio's **"Air-safety alarm"** gallery example; the **"time to contact"** idea comes from **"Radar distance warning"**, applied to CO exposure.
-- AI-assisted tools (ChatGPT, Codex, Claude) were used for development, debugging and documentation.
-
-**Author:** Oluwatobi Ademosu, Embedded Systems Engineer
+> Original source and third-party components remain subject to their respective copyright and license terms. This showcase does not grant any new licence.
